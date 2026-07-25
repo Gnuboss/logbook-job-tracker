@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logbook — Free Job Application Tracker (No Sign-up, No Cloud, Runs in Your Browser)</title>
+<meta name="description" content="Logbook is a free job application tracker that runs entirely in your browser. Track every application, resume version, and response rate with no account, no cloud, and no data leaving your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #16232E;
+    --ink-soft: #223342;
+    --parchment: #EDE6D6;
+    --parchment-dim: #E1D8C4;
+    --brass: #B8863B;
+    --brass-bright: #D4A254;
+    --teal: #3F6B6B;
+    --rust: #A6472F;
+    --fog: #8B9296;
+    --line: rgba(22,35,46,0.14);
+    --line-light: rgba(237,230,214,0.16);
+    --shadow: 0 8px 24px rgba(22,35,46,0.16);
+    --radius: 3px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0;
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    background-image:
+      radial-gradient(ellipse at 20% -10%, rgba(184,134,59,0.10), transparent 45%),
+      radial-gradient(ellipse at 100% 0%, rgba(63,107,107,0.14), transparent 55%);
+    min-height: 100vh;
+  }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 40px 24px 100px; }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap: wrap; gap: 18px;
+    border-bottom: 1px solid var(--line-light);
+    padding-bottom: 22px; margin-bottom: 30px;
+  }
+  .brand-mark{ display:flex; align-items:baseline; gap:14px; }
+  .brand-mark .glyph{
+    font-family: 'Fraunces', serif; font-weight:500; font-size: 15px;
+    color: var(--brass); border: 1px solid var(--brass);
+    width: 34px; height: 34px; border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    letter-spacing: 0;
+  }
+  h1{
+    font-family: 'Fraunces', serif; font-weight: 500; font-style: italic;
+    font-size: 34px; margin: 0; letter-spacing: 0.2px;
+  }
+  .tagline{
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    color: var(--fog); margin-top: 4px; letter-spacing: 0.02em;
+  }
+  .header-actions{ display:flex; gap: 10px; flex-wrap: wrap; }
+
+  button{
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500;
+    border-radius: var(--radius); border: 1px solid var(--line-light);
+    background: transparent; color: var(--parchment);
+    padding: 9px 14px; cursor: pointer; transition: all .15s ease;
+  }
+  button:hover{ border-color: var(--brass); color: var(--brass-bright); }
+  button:focus-visible{ outline: 2px solid var(--brass-bright); outline-offset: 2px; }
+  button.primary{ background: var(--brass); border-color: var(--brass); color: var(--ink); font-weight: 600; }
+  button.primary:hover{ background: var(--brass-bright); border-color: var(--brass-bright); color: var(--ink); }
+  button.ghost{ border-color: transparent; color: var(--fog); padding: 9px 10px; }
+  button.ghost:hover{ color: var(--rust); border-color: transparent; }
+  button.small{ padding: 5px 10px; font-size: 12px; }
+
+  /* ---------- Instrument panel ---------- */
+  .panel{
+    display:grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr; gap: 0;
+    background: var(--ink-soft); border: 1px solid var(--line-light);
+    border-radius: 6px; overflow: hidden; margin-bottom: 34px;
+    box-shadow: var(--shadow);
+  }
+  .stat{
+    padding: 20px 22px; border-right: 1px solid var(--line-light);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat .label{
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+    color: var(--fog); text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .stat .value{
+    font-family: 'Fraunces', serif; font-size: 30px; font-weight: 500;
+  }
+  .stat .sub{ font-size: 11.5px; color: var(--fog); margin-top: 4px; }
+
+  /* Fog gauge - signature element */
+  .gauge-cell{ display:flex; align-items:center; gap: 16px; }
+  .gauge-cell svg{ flex-shrink:0; }
+  .gauge-text .label{ margin-bottom: 6px; }
+  .gauge-text .value{ font-size: 26px; }
+  .gauge-text .sub{ max-width: 140px; line-height:1.4; }
+
+  /* ---------- Tabs ---------- */
+  .tabs{ display:flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line-light); }
+  .tab{
+    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; letter-spacing: 0.03em;
+    text-transform: uppercase; color: var(--fog); background: none; border: none;
+    padding: 10px 4px; margin-right: 22px; cursor: pointer; position: relative;
+    border-radius: 0;
+  }
+  .tab:hover{ color: var(--parchment); border-color: transparent; }
+  .tab.active{ color: var(--brass-bright); }
+  .tab.active::after{
+    content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background: var(--brass-bright);
+  }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .toolbar{ display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .toolbar .filters{ display:flex; gap: 8px; flex-wrap: wrap; }
+  select, input[type=text], input[type=date], input[type=number], textarea{
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 13px;
+    background: var(--ink-soft); border: 1px solid var(--line-light); color: var(--parchment);
+    border-radius: var(--radius); padding: 8px 10px;
+  }
+  select:focus, input:focus, textarea:focus{ outline: 1px solid var(--brass); border-color: var(--brass); }
+
+  /* ---------- Table ---------- */
+  .table-wrap{ border: 1px solid var(--line-light); border-radius: 6px; overflow: hidden; background: var(--ink-soft); }
+  table{ width:100%; border-collapse: collapse; }
+  thead th{
+    text-align:left; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--fog);
+    padding: 12px 14px; border-bottom: 1px solid var(--line-light); font-weight: 500;
+  }
+  tbody td{
+    padding: 13px 14px; font-size: 13px; border-bottom: 1px solid var(--line-light);
+    vertical-align: top;
+  }
+  tbody tr:last-child td{ border-bottom: none; }
+  tbody tr:hover{ background: rgba(184,134,59,0.05); }
+  td.company{ font-weight: 600; }
+  td.role{ color: var(--fog); font-size: 12.5px; }
+  td.meta{ font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--fog); }
+  td.notes{ font-size: 12.5px; color: var(--fog); max-width: 220px; }
+
+  .status-pill{
+    display:inline-block; padding: 3px 9px; border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.04em; border: 1px solid transparent;
+  }
+  .status-applied{ color: var(--fog); border-color: var(--line-light); }
+  .status-viewed{ color: var(--brass-bright); border-color: var(--brass); }
+  .status-interview{ color: var(--teal); border-color: var(--teal); background: rgba(63,107,107,0.12); }
+  .status-offer{ color: var(--ink); background: var(--brass-bright); border-color: var(--brass-bright); font-weight:600; }
+  .status-rejected{ color: var(--rust); border-color: rgba(166,71,47,0.5); }
+  .status-ghosted{ color: var(--fog); border: 1px dashed var(--fog); }
+
+  .row-actions{ display:flex; gap: 6px; }
+
+  .empty{
+    padding: 60px 30px; text-align:center; color: var(--fog);
+  }
+  .empty .glyph{ font-family:'Fraunces', serif; font-style: italic; font-size: 20px; color: var(--parchment); margin-bottom: 8px; display:block;}
+  .empty p{ max-width: 380px; margin: 6px auto 0; font-size: 13px; line-height: 1.5; }
+
+  /* ---------- Manifest (resume versions) ---------- */
+  .manifest-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 14px; }
+  .resume-card{
+    background: var(--ink-soft); border: 1px solid var(--line-light); border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .resume-card .rc-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 8px; }
+  .resume-card .rc-label{ font-family:'Fraunces', serif; font-size: 17px; font-weight: 500; }
+  .resume-card .rc-focus{ font-size: 12px; color: var(--brass-bright); margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }
+  .resume-card .rc-count{ font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--fog); margin-top: 10px; }
+  .resume-card .rc-notes{ font-size: 12.5px; color: var(--fog); margin-top: 8px; line-height: 1.5; }
+  .resume-card .rc-actions{ margin-top: 12px; display:flex; gap: 6px; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    display:none; position: fixed; inset: 0; background: rgba(10,16,21,0.72);
+    align-items: center; justify-content: center; padding: 24px; z-index: 50;
+  }
+  .modal-backdrop.active{ display:flex; }
+  .modal{
+    background: var(--ink-soft); border: 1px solid var(--line-light); border-radius: 8px;
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; padding: 18px 22px; border-bottom: 1px solid var(--line-light); }
+  .modal-head h2{ font-family:'Fraunces', serif; font-weight:500; font-size: 19px; margin:0; }
+  .modal-body{ padding: 20px 22px; }
+  .field{ margin-bottom: 14px; }
+  .field label{ display:block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing:0.06em; color: var(--fog); margin-bottom: 6px; }
+  .field input, .field select, .field textarea{ width: 100%; }
+  .field textarea{ min-height: 64px; resize: vertical; font-family: 'IBM Plex Sans', sans-serif; }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-foot{ display:flex; justify-content:flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--line-light); }
+
+  footer{ margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--line-light); }
+  footer p{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--fog); line-height: 1.7; }
+  footer a{ color: var(--brass-bright); }
+
+  .toast{
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--parchment); color: var(--ink); padding: 10px 18px; border-radius: 5px;
+    font-size: 13px; font-weight: 500; opacity: 0; transition: all .25s ease; pointer-events: none;
+    box-shadow: var(--shadow); z-index: 100;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 760px){
+    .panel{ grid-template-columns: 1fr 1fr; }
+    .stat{ border-bottom: 1px solid var(--line-light); }
+    .field-row{ grid-template-columns: 1fr; }
+    thead{ display:none; }
+    table, tbody, tr, td{ display:block; width:100%; }
+    tbody tr{ padding: 12px 14px; border-bottom: 1px solid var(--line-light); }
+    tbody td{ border:none; padding: 3px 0; }
+    td.notes{ max-width: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-mark">
+        <span class="glyph">L</span>
+        <h1>Logbook</h1>
+      </div>
+      <div class="tagline">a record for the void that won't keep one for you</div>
+    </div>
+    <div class="header-actions">
+      <button id="btnExport">Export backup</button>
+      <button id="btnImport">Import backup</button>
+      <input type="file" id="fileImport" accept="application/json" style="display:none">
+      <button class="primary" id="btnNewEntry">+ New entry</button>
+    </div>
+  </header>
+
+  <div class="panel" id="statsPanel"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="log">Log</button>
+    <button class="tab" data-view="manifest">Resume manifest</button>
+  </div>
+
+  <!-- LOG VIEW -->
+  <div class="view active" id="view-log">
+    <div class="toolbar">
+      <div class="filters">
+        <select id="filterStatus">
+          <option value="">All statuses</option>
+          <option value="applied">Applied</option>
+          <option value="viewed">Viewed</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+          <option value="ghosted">Ghosted</option>
+        </select>
+        <input type="text" id="filterSearch" placeholder="Search company or role">
+      </div>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fog);" id="logCount"></span>
+    </div>
+    <div class="table-wrap" id="logTableWrap"></div>
+  </div>
+
+  <!-- MANIFEST VIEW -->
+  <div class="view" id="view-manifest">
+    <div class="toolbar">
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fog);">Every resume you've forked, and why</span>
+      <button class="primary small" id="btnNewResume">+ New version</button>
+    </div>
+    <div class="manifest-grid" id="manifestGrid"></div>
+  </div>
+
+  <footer>
+    <p>
+      Logbook runs entirely in this browser tab. Nothing is uploaded anywhere — your data lives in this device's local storage until you export it yourself.<br>
+      Clearing your browser data will clear your log too, so export a backup now and then. Free, forever, no account.<br>
+      Built by <a href="https://bronson.co.za" target="_blank" rel="noopener">bronson.co.za</a> — fork it, break it, make it yours.
+    </p>
+  </footer>
+
+</div>
+
+<!-- Entry Modal -->
+<div class="modal-backdrop" id="entryModalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="entryModalTitle">New entry</h2>
+      <button class="ghost" id="closeEntryModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Company</label><input type="text" id="f_company" placeholder="e.g. Terminal.io"></div>
+        <div class="field"><label>Role</label><input type="text" id="f_role" placeholder="e.g. Senior SEO Strategist"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date applied</label><input type="date" id="f_dateApplied"></div>
+        <div class="field"><label>Platform / ATS</label><input type="text" id="f_platform" placeholder="e.g. Greenhouse, LinkedIn, direct"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Resume version used</label><select id="f_resumeVersion"></select></div>
+        <div class="field"><label>Status</label>
+          <select id="f_status">
+            <option value="applied">Applied</option>
+            <option value="viewed">Viewed</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+            <option value="ghosted">Ghosted</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Job posting URL</label><input type="text" id="f_url" placeholder="https://"></div>
+      <div class="field"><label>Notes — tailoring angle, contact, follow-up plan</label><textarea id="f_notes"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" id="deleteEntryBtn" style="margin-right:auto; display:none;">Delete</button>
+      <button id="cancelEntryBtn">Cancel</button>
+      <button class="primary" id="saveEntryBtn">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resume Modal -->
+<div class="modal-backdrop" id="resumeModalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="resumeModalTitle">New resume version</h2>
+      <button class="ghost" id="closeResumeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Label</label><input type="text" id="r_label" placeholder="e.g. Growth Architect — agency-facing"></div>
+      <div class="field"><label>Focus / emphasis</label><input type="text" id="r_focus" placeholder="e.g. Regulated verticals, 90-day engagement framing"></div>
+      <div class="field"><label>Notes</label><textarea id="r_notes" placeholder="What's different about this version, and when to use it"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" id="deleteResumeBtn" style="margin-right:auto; display:none;">Delete</button>
+      <button id="cancelResumeBtn">Cancel</button>
+      <button class="primary" id="saveResumeBtn">Save version</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORE_KEY = 'logbook_entries_v1';
+  const RESUME_KEY = 'logbook_resumes_v1';
+  const GHOST_DAYS = 21; // days with no movement before we call it ghosted-eligible for the fog index
+
+  let entries = load(STORE_KEY, []);
+  let resumes = load(RESUME_KEY, []);
+  let editingEntryId = null;
+  let editingResumeId = null;
+
+  function load(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){ return fallback; }
+  }
+  function save(){
+    localStorage.setItem(STORE_KEY, JSON.stringify(entries));
+    localStorage.setItem(RESUME_KEY, JSON.stringify(resumes));
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function fmtDate(d){
+    if(!d) return '—';
+    const dt = new Date(d + 'T00:00:00');
+    if(isNaN(dt)) return d;
+    return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  }
+  function daysSince(d){
+    if(!d) return null;
+    const dt = new Date(d + 'T00:00:00');
+    if(isNaN(dt)) return null;
+    return Math.floor((Date.now() - dt.getTime()) / 86400000);
+  }
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+  function resumeLabel(id){
+    const r = resumes.find(r=>r.id===id);
+    return r ? r.label : '—';
+  }
+
+  /* ---------------- Stats panel ---------------- */
+  function renderStats(){
+    const total = entries.length;
+    const responded = entries.filter(e => ['viewed','interview','offer','rejected'].includes(e.status)).length;
+    const interviews = entries.filter(e => e.status === 'interview' || e.status === 'offer').length;
+    const responseRate = total ? Math.round((responded/total)*100) : 0;
+
+    // Fog index: share of entries with no response, weighted toward ones that have had
+    // enough time to reasonably expect one.
+    const eligible = entries.filter(e => e.status === 'applied' || e.status === 'ghosted');
+    const silentPastThreshold = entries.filter(e => {
+      if(e.status !== 'applied' && e.status !== 'ghosted') return false;
+      const d = daysSince(e.dateApplied);
+      return d !== null && d >= GHOST_DAYS;
+    }).length;
+    const fogBase = entries.filter(e => e.status !== 'offer').length; // exclude pure wins from the denominator
+    const fogPct = fogBase ? Math.round((silentPastThreshold / fogBase) * 100) : 0;
+
+    document.getElementById('statsPanel').innerHTML = `
+      <div class="stat">
+        <div class="label">Total sent</div>
+        <div class="value">${total}</div>
+        <div class="sub">${resumes.length} resume version${resumes.length===1?'':'s'} in rotation</div>
+      </div>
+      <div class="stat gauge-cell">
+        ${fogGaugeSVG(fogPct)}
+        <div class="gauge-text">
+          <div class="label">Fog index</div>
+          <div class="value">${fogPct}%</div>
+          <div class="sub">silent ${GHOST_DAYS}+ days, no offer</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="label">Response rate</div>
+        <div class="value">${responseRate}%</div>
+        <div class="sub">any reply, rejection or otherwise</div>
+      </div>
+      <div class="stat">
+        <div class="label">Interviews</div>
+        <div class="value">${interviews}</div>
+        <div class="sub">of ${total} sent</div>
+      </div>
+    `;
+  }
+
+  function fogGaugeSVG(pct){
+    // Semicircle instrument dial, needle sweeps from clear (left) to fog (right)
+    const angle = -90 + (pct/100)*180; // -90 = clear, +90 = full fog
+    const rad = (angle-90) * Math.PI/180;
+    const cx = 32, cy = 32, r = 26;
+    const nx = cx + r*0.72*Math.cos(rad);
+    const ny = cy + r*0.72*Math.sin(rad);
+    return `
+    <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
+      <path d="M 6 32 A 26 26 0 0 1 58 32" fill="none" stroke="var(--line-light)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 6 32 A 26 26 0 0 1 58 32" fill="none" stroke="var(--brass)" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${Math.PI*26}" stroke-dashoffset="${Math.PI*26*(1-pct/100)}"/>
+      <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--parchment)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--parchment)"/>
+    </svg>`;
+  }
+
+  /* ---------------- Log table ---------------- */
+  function renderLog(){
+    const statusFilter = document.getElementById('filterStatus').value;
+    const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+    let list = entries.slice().sort((a,b)=> (b.dateApplied||'').localeCompare(a.dateApplied||''));
+    if(statusFilter) list = list.filter(e=>e.status===statusFilter);
+    if(search) list = list.filter(e => (e.company+' '+e.role).toLowerCase().includes(search));
+
+    document.getElementById('logCount').textContent = `${list.length} of ${entries.length}`;
+
+    const wrap = document.getElementById('logTableWrap');
+    if(entries.length === 0){
+      wrap.innerHTML = `<div class="empty"><span class="glyph">The log is empty</span><p>Every application you send disappears into someone else's ATS. Log it here so at least one record of it exists. Start with your next application, or your last twelve.</p></div>`;
+      return;
+    }
+    if(list.length === 0){
+      wrap.innerHTML = `<div class="empty"><span class="glyph">Nothing matches</span><p>Try clearing the filter or search.</p></div>`;
+      return;
+    }
+
+    const rows = list.map(e => {
+      const d = daysSince(e.dateApplied);
+      const ghostedLook = (e.status==='applied' && d!==null && d>=GHOST_DAYS);
+      const statusClass = ghostedLook ? 'status-ghosted' : `status-${e.status}`;
+      const statusLabel = ghostedLook ? 'likely ghosted' : e.status;
+      return `
+        <tr data-id="${e.id}">
+          <td class="company">${escapeHtml(e.company)}${e.url ? ` <a href="${escapeAttr(e.url)}" target="_blank" rel="noopener" style="color:var(--fog); text-decoration:none;">↗</a>` : ''}
+            <div class="role">${escapeHtml(e.role)}</div>
+          </td>
+          <td class="meta">${fmtDate(e.dateApplied)}${d!==null ? `<br><span style="opacity:.7">${d}d ago</span>` : ''}</td>
+          <td class="meta">${escapeHtml(e.platform||'—')}</td>
+          <td class="meta">${escapeHtml(resumeLabel(e.resumeVersion))}</td>
+          <td><span class="status-pill ${statusClass}">${statusLabel}</span></td>
+          <td class="notes">${escapeHtml(e.notes||'')}</td>
+          <td class="row-actions">
+            <button class="small edit-entry" data-id="${e.id}">Edit</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Company / role</th>
+            <th>Applied</th>
+            <th>Platform</th>
+            <th>Resume</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+
+    wrap.querySelectorAll('.edit-entry').forEach(btn=>{
+      btn.addEventListener('click', ()=> openEntryModal(btn.dataset.id));
+    });
+  }
+
+  /* ---------------- Manifest grid ---------------- */
+  function renderManifest(){
+    const grid = document.getElementById('manifestGrid');
+    if(resumes.length === 0){
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><span class="glyph">No versions logged yet</span><p>You already have a dozen resume files scattered across folders. Add each one here with what it's tuned for, so you know which to reach for next time.</p></div>`;
+      return;
+    }
+    grid.innerHTML = resumes.map(r => {
+      const count = entries.filter(e=>e.resumeVersion===r.id).length;
+      return `
+        <div class="resume-card">
+          <div class="rc-head">
+            <div>
+              <div class="rc-label">${escapeHtml(r.label)}</div>
+              ${r.focus ? `<div class="rc-focus">${escapeHtml(r.focus)}</div>` : ''}
+            </div>
+          </div>
+          <div class="rc-count">used ${count} time${count===1?'':'s'}</div>
+          ${r.notes ? `<div class="rc-notes">${escapeHtml(r.notes)}</div>` : ''}
+          <div class="rc-actions">
+            <button class="small edit-resume" data-id="${r.id}">Edit</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('.edit-resume').forEach(btn=>{
+      btn.addEventListener('click', ()=> openResumeModal(btn.dataset.id));
+    });
+  }
+
+  function populateResumeSelect(){
+    const sel = document.getElementById('f_resumeVersion');
+    sel.innerHTML = `<option value="">— unspecified —</option>` +
+      resumes.map(r=>`<option value="${r.id}">${escapeHtml(r.label)}</option>`).join('');
+  }
+
+  /* ---------------- Escaping ---------------- */
+  function escapeHtml(str){
+    return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
+
+  /* ---------------- Entry modal ---------------- */
+  function openEntryModal(id){
+    editingEntryId = id || null;
+    populateResumeSelect();
+    const backdrop = document.getElementById('entryModalBackdrop');
+    const deleteBtn = document.getElementById('deleteEntryBtn');
+    if(id){
+      const e = entries.find(x=>x.id===id);
+      document.getElementById('entryModalTitle').textContent = 'Edit entry';
+      document.getElementById('f_company').value = e.company||'';
+      document.getElementById('f_role').value = e.role||'';
+      document.getElementById('f_dateApplied').value = e.dateApplied||'';
+      document.getElementById('f_platform').value = e.platform||'';
+      document.getElementById('f_resumeVersion').value = e.resumeVersion||'';
+      document.getElementById('f_status').value = e.status||'applied';
+      document.getElementById('f_url').value = e.url||'';
+      document.getElementById('f_notes').value = e.notes||'';
+      deleteBtn.style.display = 'inline-block';
+    }else{
+      document.getElementById('entryModalTitle').textContent = 'New entry';
+      document.getElementById('f_company').value = '';
+      document.getElementById('f_role').value = '';
+      document.getElementById('f_dateApplied').value = new Date().toISOString().slice(0,10);
+      document.getElementById('f_platform').value = '';
+      document.getElementById('f_resumeVersion').value = '';
+      document.getElementById('f_status').value = 'applied';
+      document.getElementById('f_url').value = '';
+      document.getElementById('f_notes').value = '';
+      deleteBtn.style.display = 'none';
+    }
+    backdrop.classList.add('active');
+    document.getElementById('f_company').focus();
+  }
+  function closeEntryModal(){
+    document.getElementById('entryModalBackdrop').classList.remove('active');
+    editingEntryId = null;
+  }
+  function saveEntry(){
+    const company = document.getElementById('f_company').value.trim();
+    const role = document.getElementById('f_role').value.trim();
+    if(!company || !role){ toast('Company and role are required'); return; }
+    const data = {
+      company, role,
+      dateApplied: document.getElementById('f_dateApplied').value,
+      platform: document.getElementById('f_platform').value.trim(),
+      resumeVersion: document.getElementById('f_resumeVersion').value,
+      status: document.getElementById('f_status').value,
+      url: document.getElementById('f_url').value.trim(),
+      notes: document.getElementById('f_notes').value.trim(),
+    };
+    if(editingEntryId){
+      const idx = entries.findIndex(e=>e.id===editingEntryId);
+      entries[idx] = { ...entries[idx], ...data };
+      toast('Entry updated');
+    }else{
+      entries.push({ id: uid(), ...data });
+      toast('Entry logged');
+    }
+    save(); closeEntryModal(); renderAll();
+  }
+  function deleteEntry(){
+    entries = entries.filter(e=>e.id!==editingEntryId);
+    save(); closeEntryModal(); renderAll();
+    toast('Entry deleted');
+  }
+
+  /* ---------------- Resume modal ---------------- */
+  function openResumeModal(id){
+    editingResumeId = id || null;
+    const backdrop = document.getElementById('resumeModalBackdrop');
+    const deleteBtn = document.getElementById('deleteResumeBtn');
+    if(id){
+      const r = resumes.find(x=>x.id===id);
+      document.getElementById('resumeModalTitle').textContent = 'Edit resume version';
+      document.getElementById('r_label').value = r.label||'';
+      document.getElementById('r_focus').value = r.focus||'';
+      document.getElementById('r_notes').value = r.notes||'';
+      deleteBtn.style.display = 'inline-block';
+    }else{
+      document.getElementById('resumeModalTitle').textContent = 'New resume version';
+      document.getElementById('r_label').value = '';
+      document.getElementById('r_focus').value = '';
+      document.getElementById('r_notes').value = '';
+      deleteBtn.style.display = 'none';
+    }
+    backdrop.classList.add('active');
+    document.getElementById('r_label').focus();
+  }
+  function closeResumeModal(){
+    document.getElementById('resumeModalBackdrop').classList.remove('active');
+    editingResumeId = null;
+  }
+  function saveResume(){
+    const label = document.getElementById('r_label').value.trim();
+    if(!label){ toast('Give this version a label'); return; }
+    const data = {
+      label,
+      focus: document.getElementById('r_focus').value.trim(),
+      notes: document.getElementById('r_notes').value.trim(),
+    };
+    if(editingResumeId){
+      const idx = resumes.findIndex(r=>r.id===editingResumeId);
+      resumes[idx] = { ...resumes[idx], ...data };
+      toast('Version updated');
+    }else{
+      resumes.push({ id: uid(), ...data });
+      toast('Version added');
+    }
+    save(); closeResumeModal(); renderAll();
+  }
+  function deleteResume(){
+    resumes = resumes.filter(r=>r.id!==editingResumeId);
+    save(); closeResumeModal(); renderAll();
+    toast('Version removed');
+  }
+
+  /* ---------------- Import / Export ---------------- */
+  function exportBackup(){
+    const payload = { exportedAt: new Date().toISOString(), entries, resumes };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logbook-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast('Backup exported');
+  }
+  function importBackup(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!Array.isArray(data.entries) || !Array.isArray(data.resumes)) throw new Error('bad shape');
+        entries = data.entries; resumes = data.resumes;
+        save(); renderAll();
+        toast('Backup imported');
+      }catch(e){
+        toast('Could not read that file');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- Tabs ---------------- */
+  function switchTab(view){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+    document.getElementById('view-log').classList.toggle('active', view==='log');
+    document.getElementById('view-manifest').classList.toggle('active', view==='manifest');
+  }
+
+  /* ---------------- Wire up ---------------- */
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>switchTab(t.dataset.view));
+  });
+  document.getElementById('btnNewEntry').addEventListener('click', ()=>openEntryModal(null));
+  document.getElementById('closeEntryModal').addEventListener('click', closeEntryModal);
+  document.getElementById('cancelEntryBtn').addEventListener('click', closeEntryModal);
+  document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+  document.getElementById('deleteEntryBtn').addEventListener('click', deleteEntry);
+  document.getElementById('entryModalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='entryModalBackdrop') closeEntryModal(); });
+
+  document.getElementById('btnNewResume').addEventListener('click', ()=>openResumeModal(null));
+  document.getElementById('closeResumeModal').addEventListener('click', closeResumeModal);
+  document.getElementById('cancelResumeBtn').addEventListener('click', closeResumeModal);
+  document.getElementById('saveResumeBtn').addEventListener('click', saveResume);
+  document.getElementById('deleteResumeBtn').addEventListener('click', deleteResume);
+  document.getElementById('resumeModalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='resumeModalBackdrop') closeResumeModal(); });
+
+  document.getElementById('filterStatus').addEventListener('change', renderLog);
+  document.getElementById('filterSearch').addEventListener('input', renderLog);
+
+  document.getElementById('btnExport').addEventListener('click', exportBackup);
+  document.getElementById('btnImport').addEventListener('click', ()=>document.getElementById('fileImport').click());
+  document.getElementById('fileImport').addEventListener('change', (e)=>{
+    if(e.target.files[0]) importBackup(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ closeEntryModal(); closeResumeModal(); }
+  });
+
+  function renderAll(){
+    renderStats();
+    renderLog();
+    renderManifest();
+  }
+
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
