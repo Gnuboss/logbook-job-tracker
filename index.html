@@ -185,6 +185,7 @@
   .resume-card .rc-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 8px; }
   .resume-card .rc-label{ font-family:'Fraunces', serif; font-size: 17px; font-weight: 500; }
   .resume-card .rc-focus{ font-size: 12px; color: var(--brass-bright); margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }
+  .resume-card .rc-filename{ font-size: 11.5px; color: var(--fog); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; word-break: break-all; }
   .resume-card .rc-count{ font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--fog); margin-top: 10px; }
   .resume-card .rc-notes{ font-size: 12.5px; color: var(--fog); margin-top: 8px; line-height: 1.5; }
   .resume-card .rc-actions{ margin-top: 12px; display:flex; gap: 6px; }
@@ -354,6 +355,7 @@
     <div class="modal-body">
       <div class="field"><label>Label</label><input type="text" id="r_label" placeholder="e.g. Growth Architect — agency-facing"></div>
       <div class="field"><label>Focus / emphasis</label><input type="text" id="r_focus" placeholder="e.g. Regulated verticals, 90-day engagement framing"></div>
+      <div class="field"><label>File name</label><input type="text" id="r_filename" placeholder="e.g. Bronson_Harrington_GrowthArchitect_v3.pdf"></div>
       <div class="field"><label>Notes</label><textarea id="r_notes" placeholder="What's different about this version, and when to use it"></textarea></div>
     </div>
     <div class="modal-foot">
@@ -551,6 +553,7 @@
             <div>
               <div class="rc-label">${escapeHtml(r.label)}</div>
               ${r.focus ? `<div class="rc-focus">${escapeHtml(r.focus)}</div>` : ''}
+              ${r.filename ? `<div class="rc-filename">${escapeHtml(r.filename)}</div>` : ''}
             </div>
           </div>
           <div class="rc-count">used ${count} time${count===1?'':'s'}</div>
@@ -654,12 +657,14 @@
       document.getElementById('resumeModalTitle').textContent = 'Edit resume version';
       document.getElementById('r_label').value = r.label||'';
       document.getElementById('r_focus').value = r.focus||'';
+      document.getElementById('r_filename').value = r.filename||'';
       document.getElementById('r_notes').value = r.notes||'';
       deleteBtn.style.display = 'inline-block';
     }else{
       document.getElementById('resumeModalTitle').textContent = 'New resume version';
       document.getElementById('r_label').value = '';
       document.getElementById('r_focus').value = '';
+      document.getElementById('r_filename').value = '';
       document.getElementById('r_notes').value = '';
       deleteBtn.style.display = 'none';
     }
@@ -676,6 +681,7 @@
     const data = {
       label,
       focus: document.getElementById('r_focus').value.trim(),
+      filename: document.getElementById('r_filename').value.trim(),
       notes: document.getElementById('r_notes').value.trim(),
     };
     if(editingResumeId){
